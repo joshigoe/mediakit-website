@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AB-900 Mock Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e17;
+  --surface: #111827;
+  --surface-2: #1a2234;
+  --border: #1e293b;
+  --border-active: #3b82f6;
+  --text: #e2e8f0;
+  --text-dim: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.15);
+  --correct: #22c55e;
+  --correct-bg: rgba(34, 197, 94, 0.08);
+  --incorrect: #ef4444;
+  --incorrect-bg: rgba(239, 68, 68, 0.08);
+  --warning: #f59e0b;
+  --d1: #6366f1;
+  --d2: #8b5cf6;
+  --d3: #06b6d4;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+/* Header */
+.exam-header {
+  text-align: center;
+  padding: 48px 0 40px;
+}
+.exam-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 13px;
+  color: var(--text-dim);
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+.exam-badge .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.exam-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+.exam-header p {
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+/* Progress bar */
+.progress-container {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.progress-info .q-counter {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  color: var(--text);
+}
+.progress-track {
+  height: 4px;
+  background: var(--surface);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--d1), var(--accent));
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+/* Domain tags */
+.domain-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+.domain-tag.d1 { background: rgba(99,102,241,0.12); color: var(--d1); }
+.domain-tag.d2 { background: rgba(139,92,246,0.12); color: var(--d2); }
+.domain-tag.d3 { background: rgba(6,182,212,0.12); color: var(--d3); }
+
+/* Question card */
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 20px;
+  transition: border-color 0.3s;
+}
+.question-card.answered-correct { border-color: var(--correct); }
+.question-card.answered-incorrect { border-color: var(--incorrect); }
+
+.q-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.q-type {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 12px;
+}
+.q-text {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.55;
+  margin-bottom: 20px;
+}
+
+/* Options */
+.options-list { list-style: none; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  font-family: 'DM Sans', sans-serif;
+}
+.option-btn:hover:not(.locked) {
+  border-color: var(--border-active);
+  background: var(--accent-glow);
+}
+.option-btn .option-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px; height: 26px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.option-btn.selected {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+}
+.option-btn.selected .option-key {
+  background: var(--accent);
+  color: #fff;
+}
+.option-btn.correct-answer {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.correct-answer .option-key {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.wrong-answer {
+  border-color: var(--incorrect);
+  background: var(--incorrect-bg);
+}
+.option-btn.wrong-answer .option-key {
+  background: var(--incorrect);
+  color: #fff;
+}
+.option-btn.locked { cursor: default; opacity: 0.7; }
+.option-btn.correct-answer.locked, .option-btn.wrong-answer.locked { opacity: 1; }
+
+/* Multi-select hint */
+.multi-hint {
+  font-size: 12px;
+  color: var(--warning);
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+/* Explanation */
+.explanation {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.65;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Submit area */
+.submit-area {
+  text-align: center;
+  padding: 32px 0;
+}
+.submit-btn, .multi-confirm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 32px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.submit-btn:hover, .multi-confirm-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.submit-btn:disabled, .multi-confirm-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+.multi-confirm-btn {
+  padding: 8px 18px;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+/* Results */
+.results-panel {
+  text-align: center;
+  padding: 48px 0;
+  animation: fadeIn 0.5s ease;
+}
+.results-panel h2 {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.score-big {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 64px;
+  font-weight: 700;
+  margin: 24px 0 8px;
+}
+.score-big.pass { color: var(--correct); }
+.score-big.fail { color: var(--incorrect); }
+.pass-line {
+  font-size: 14px;
+  color: var(--text-dim);
+  margin-bottom: 32px;
+}
+.verdict {
+  display: inline-block;
+  padding: 6px 20px;
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 36px;
+}
+.verdict.pass { background: var(--correct-bg); color: var(--correct); border: 1px solid rgba(34,197,94,0.3); }
+.verdict.fail { background: var(--incorrect-bg); color: var(--incorrect); border: 1px solid rgba(239,68,68,0.3); }
+
+/* Domain breakdown */
+.domain-breakdown {
+  text-align: left;
+  margin-top: 36px;
+}
+.domain-breakdown h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.domain-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.domain-row .d-label {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 200px;
+}
+.domain-row .d-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.domain-row .d-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.domain-row .d-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 50px;
+  text-align: right;
+}
+
+/* Weakness callout */
+.weakness-box {
+  margin-top: 28px;
+  padding: 20px;
+  background: var(--incorrect-bg);
+  border: 1px solid rgba(239,68,68,0.2);
+  border-radius: 10px;
+  text-align: left;
+}
+.weakness-box h4 {
+  color: var(--incorrect);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.weakness-box ul {
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+.weakness-box li {
+  padding: 4px 0;
+  padding-left: 16px;
+  position: relative;
+}
+.weakness-box li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--incorrect);
+}
+
+/* Retry */
+.retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 28px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  margin-top: 28px;
+  transition: all 0.2s;
+}
+.retry-btn:hover {
+  background: var(--accent-glow);
+}
+
+/* Back to site link */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+  margin-bottom: 8px;
+}
+.back-link:hover { color: var(--text); }
+
+/* Hidden */
+.hidden { display: none !important; }
+
+/* Mobile */
+@media (max-width: 640px) {
+  .container { padding: 16px 14px 48px; }
+  .exam-header h1 { font-size: 22px; }
+  .question-card { padding: 20px 16px; }
+  .q-text { font-size: 15px; }
+  .option-btn { padding: 12px; font-size: 13.5px; }
+  .domain-row { flex-wrap: wrap; gap: 8px; }
+  .domain-row .d-label { min-width: 100%; font-size: 12px; }
+  .score-big { font-size: 48px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="exam-header" id="header">
+    <a class="back-link" href="index.html">← Back to Media Kit</a>
+    <div class="exam-badge"><span class="dot"></span> Mock Exam</div>
+    <h1>AB-900 Practice Quiz</h1>
+    <p>Microsoft 365 Copilot &amp; Agent Administration Fundamentals</p>
+    <p style="margin-top: 6px; font-size: 13px; color: var(--text-muted);">25 questions · ~30 minutes · Pass mark: 700/1000 (70%)</p>
+  </div>
+
+  <div class="progress-container hidden" id="progressBar">
+    <div class="progress-info">
+      <span class="q-counter" id="qCounter">1 / 25</span>
+      <span id="domainLabel"></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:4%"></div>
+    </div>
+  </div>
+
+  <div id="quizArea"></div>
+
+  <div class="submit-area" id="startArea">
+    <button class="submit-btn" onclick="startQuiz()">Start Exam →</button>
+  </div>
+
+  <div class="submit-area hidden" id="submitArea">
+    <button class="submit-btn" id="submitBtn" onclick="submitExam()" disabled>Submit Exam</button>
+  </div>
+
+  <div id="resultsArea" class="hidden"></div>
+</div>
+
+<script>
+const questions = [
+  // === DOMAIN 1: M365 Services (30-35%) — 8 questions ===
+  {
+    id:1, domain:1, domainName:"M365 Services",
+    type:"single",
+    text:"A user reports they cannot access Microsoft Teams but can use Outlook and SharePoint. Which admin center should you check first to troubleshoot their Teams-specific policies?",
+    options:[
+      "Microsoft 365 admin center",
+      "Teams admin center",
+      "Exchange Online admin center",
+      "Microsoft Entra admin center"
+    ],
+    correct:[1],
+    explanation:"Teams-specific policies (messaging, meeting, and app policies) are managed in the Teams admin center. The M365 admin center is for licensing; Exchange is for mail; Entra is for identity."
+  },
+  {
+    id:2, domain:1, domainName:"M365 Services",
+    type:"single",
+    text:"Which core Zero Trust principle states that access should be limited to the minimum permissions needed to complete a task?",
+    options:[
+      "Verify explicitly",
+      "Use least-privilege access",
+      "Assume breach",
+      "Defence in depth"
+    ],
+    correct:[1],
+    explanation:"The three Zero Trust principles are: Verify explicitly, Use least-privilege access, and Assume breach. Least privilege ensures users get only the access they need — critical context for the AB-900 oversharing topic."
+  },
+  {
+    id:3, domain:1, domainName:"M365 Services",
+    type:"single",
+    text:"A new employee needs a shared mailbox for their department. Which admin center is the correct place to create it?",
+    options:[
+      "SharePoint admin center",
+      "Microsoft 365 admin center → Groups",
+      "Exchange Online admin center",
+      "Teams admin center"
+    ],
+    correct:[2],
+    explanation:"Shared mailboxes are Exchange Online objects. While the M365 admin center offers a shortcut, the Exchange Online admin center is the dedicated and correct management surface for mailbox configuration."
+  },
+  {
+    id:4, domain:1, domainName:"M365 Services",
+    type:"single",
+    text:"What does the Identity Secure Score in Microsoft Entra ID measure?",
+    options:[
+      "The number of MFA-enrolled users as a percentage of total users",
+      "How aligned your identity security configuration is with Microsoft's best-practice recommendations",
+      "The volume of risky sign-in events over the past 30 days",
+      "The compliance status of all conditional access policies"
+    ],
+    correct:[1],
+    explanation:"Identity Secure Score gives a percentage-based score representing how closely your tenant's identity configuration aligns with Microsoft's recommended security best practices, including MFA, PIM, and policy settings."
+  },
+  {
+    id:5, domain:1, domainName:"M365 Services",
+    type:"single",
+    text:"Which Microsoft Entra feature allows an administrator to activate a Global Admin role for a limited time period, rather than having it permanently assigned?",
+    options:[
+      "Conditional Access",
+      "Privileged Identity Management (PIM)",
+      "App Registrations",
+      "Single Sign-On (SSO)"
+    ],
+    correct:[1],
+    explanation:"PIM enables just-in-time role activation, meaning admin roles are elevated only when needed and for a defined period — reducing standing privilege exposure. This is a key AB-900 concept."
+  },
+  {
+    id:6, domain:1, domainName:"M365 Services",
+    type:"multi", selectCount:2,
+    text:"A SharePoint site owner wants to restrict who can access a confidential project site. Which TWO features should they consider? (Select 2)",
+    options:[
+      "Restricted site access (SharePoint Advanced Management)",
+      "Microsoft Defender for Endpoint",
+      "SharePoint site permissions (break inheritance)",
+      "Exchange Online transport rules"
+    ],
+    correct:[0,2],
+    explanation:"Restricted site access (part of SharePoint Advanced Management) and breaking permission inheritance on the site are both direct controls for limiting who can reach a SharePoint site. Defender for Endpoint and Exchange transport rules address different security layers."
+  },
+  {
+    id:7, domain:1, domainName:"M365 Services",
+    type:"single",
+    text:"Which statement best describes the relationship between App Registrations and Enterprise Apps in Microsoft Entra?",
+    options:[
+      "They are the same object viewed from different admin portals",
+      "An App Registration defines the app's identity; the Enterprise App (service principal) controls how users in your tenant access it",
+      "Enterprise Apps are only used for third-party SaaS; App Registrations are only for custom-built apps",
+      "App Registrations manage user licenses; Enterprise Apps manage conditional access"
+    ],
+    correct:[1],
+    explanation:"App Registrations define the application object (client ID, secrets, permissions). Enterprise Applications are the service principal instances within your tenant that control user assignment, SSO configuration, and conditional access."
+  },
+  {
+    id:8, domain:1, domainName:"M365 Services",
+    type:"single",
+    text:"A conditional access policy requires MFA for all users accessing Exchange Online from unmanaged devices. A user on a managed, Intune-compliant laptop reports they are still prompted for MFA. What is the most likely cause?",
+    options:[
+      "The device compliance state hasn't synced to Entra ID",
+      "Exchange Online doesn't support conditional access",
+      "MFA always overrides device compliance",
+      "The user's licence doesn't include conditional access"
+    ],
+    correct:[0],
+    explanation:"The most common cause is a sync delay between Intune's compliance status and Entra ID's evaluation. Conditional access checks the device compliance claim at sign-in time; if it's stale, MFA is triggered as a fallback."
+  },
+
+  // === DOMAIN 2: Data Protection & Governance (35-40%) — 10 questions ===
+  {
+    id:9, domain:2, domainName:"Data Protection & Governance",
+    type:"single",
+    text:"Which Microsoft Purview feature would you use to automatically prevent users from sharing credit card numbers in Teams chat messages?",
+    options:[
+      "Sensitivity labels",
+      "Data Loss Prevention (DLP)",
+      "Insider Risk Management",
+      "Data Lifecycle Management"
+    ],
+    correct:[1],
+    explanation:"DLP policies detect sensitive information types (like credit card numbers) in real time and can block or warn users across Exchange, Teams, SharePoint, and OneDrive. Sensitivity labels classify documents; they don't block content in transit."
+  },
+  {
+    id:10, domain:2, domainName:"Data Protection & Governance",
+    type:"single",
+    text:"How does Microsoft 365 Copilot determine which documents and emails a user can see in its responses?",
+    options:[
+      "Copilot has its own permissions model separate from Microsoft 365",
+      "Copilot uses Microsoft Graph and respects the same permissions the user already has",
+      "Copilot only accesses files stored in OneDrive, not SharePoint",
+      "Copilot requires a separate sensitivity label to access any file"
+    ],
+    correct:[1],
+    explanation:"Copilot queries data through Microsoft Graph and inherits the user's existing permissions. It cannot surface content the user doesn't already have access to — which is exactly why oversharing is the risk, not Copilot itself."
+  },
+  {
+    id:11, domain:2, domainName:"Data Protection & Governance",
+    type:"single",
+    text:"A document is labelled 'Highly Confidential' with a sensitivity label that applies encryption. What happens when Copilot references this document?",
+    options:[
+      "Copilot ignores encrypted files entirely",
+      "Copilot can reference the content if the user has the rights to decrypt it, and the label's protections persist in Copilot's response",
+      "Copilot strips the encryption and presents the content in plain text",
+      "Copilot requires admin approval before accessing any encrypted file"
+    ],
+    correct:[1],
+    explanation:"If the user holds the usage rights to decrypt a sensitivity-labelled document, Copilot can reference its content. Critically, the label and its protections persist — Copilot doesn't bypass Information Rights Management."
+  },
+  {
+    id:12, domain:2, domainName:"Data Protection & Governance",
+    type:"single",
+    text:"What is the primary purpose of Microsoft Purview Data Security Posture Management (DSPM) for AI?",
+    options:[
+      "To block all AI tools from accessing corporate data",
+      "To discover and govern how AI applications interact with organisational data, and surface risks",
+      "To automatically apply sensitivity labels to all AI-generated content",
+      "To replace DLP policies for Microsoft 365 Copilot"
+    ],
+    correct:[1],
+    explanation:"DSPM for AI provides visibility into AI-related data interactions across your organisation — including Copilot and third-party AI apps — and helps identify data security risks, without replacing existing DLP or labelling policies."
+  },
+  {
+    id:13, domain:2, domainName:"Data Protection & Governance",
+    type:"single",
+    text:"An HR manager shared a folder in SharePoint with 'Everyone except external users.' This folder contains salary data. Which tool should you use first to identify this oversharing risk?",
+    options:[
+      "Microsoft Purview Content search",
+      "SharePoint data access governance report",
+      "Microsoft Defender for Cloud Apps",
+      "Exchange Online message trace"
+    ],
+    correct:[1],
+    explanation:"The SharePoint data access governance report is purpose-built to identify sites and content shared broadly (e.g., 'Everyone except external users'). It's the first-line tool for the oversharing problem central to AB-900."
+  },
+  {
+    id:14, domain:2, domainName:"Data Protection & Governance",
+    type:"multi", selectCount:2,
+    text:"Which TWO of the following are capabilities of Microsoft Purview Communication Compliance? (Select 2)",
+    options:[
+      "Detecting policy violations in Teams messages and emails (e.g., harassment, regulatory terms)",
+      "Encrypting messages that contain financial data",
+      "Identifying inappropriate content using built-in classifiers",
+      "Automatically deleting flagged messages without review"
+    ],
+    correct:[0,2],
+    explanation:"Communication Compliance detects policy violations in messages (Teams, Exchange, Viva Engage) and uses trainable/built-in classifiers to flag inappropriate content for human review. It doesn't encrypt messages or auto-delete without review."
+  },
+  {
+    id:15, domain:2, domainName:"Data Protection & Governance",
+    type:"single",
+    text:"A retention policy is configured to retain all SharePoint content for 7 years, then delete it. A user deletes a document after 2 years. What happens?",
+    options:[
+      "The document is permanently deleted immediately",
+      "The document is moved to the Preservation Hold Library and kept until the 7-year period expires, then deleted",
+      "The document remains in the recycle bin for 7 years",
+      "The retention policy prevents the user from deleting the file"
+    ],
+    correct:[1],
+    explanation:"In SharePoint, when a retention policy is active and a user deletes a document, a copy is preserved in the Preservation Hold Library until the retention period expires. The user's deletion succeeds visually, but the content is retained."
+  },
+  {
+    id:16, domain:2, domainName:"Data Protection & Governance",
+    type:"single",
+    text:"Which Microsoft Purview tool allows you to investigate and search for specific emails and documents across mailboxes and sites as part of a legal investigation?",
+    options:[
+      "Activity explorer",
+      "Data explorer",
+      "Content search (eDiscovery)",
+      "Compliance Manager"
+    ],
+    correct:[2],
+    explanation:"Content search in eDiscovery lets you search across Exchange mailboxes, SharePoint sites, and OneDrive accounts to find specific content for legal or compliance investigations."
+  },
+  {
+    id:17, domain:2, domainName:"Data Protection & Governance",
+    type:"single",
+    text:"Which Microsoft Purview feature provides an overall assessment score of your organisation's compliance posture and recommends improvement actions?",
+    options:[
+      "Data explorer",
+      "Compliance Manager",
+      "Insider Risk Management",
+      "Activity explorer"
+    ],
+    correct:[1],
+    explanation:"Compliance Manager provides a risk-based compliance score and recommends actionable steps to improve your organisation's posture against regulatory frameworks (GDPR, ISO 27001, etc.)."
+  },
+  {
+    id:18, domain:2, domainName:"Data Protection & Governance",
+    type:"single",
+    text:"Which responsible AI principle is most relevant when an organisation ensures Copilot's outputs are explainable and auditable?",
+    options:[
+      "Fairness",
+      "Transparency",
+      "Inclusiveness",
+      "Privacy & Security"
+    ],
+    correct:[1],
+    explanation:"Transparency ensures AI systems are understandable — users should be able to see how Copilot arrived at its outputs. Microsoft's Responsible AI principles include Fairness, Reliability & Safety, Privacy & Security, Inclusiveness, Transparency, and Accountability."
+  },
+
+  // === DOMAIN 3: Copilot & Agent Admin (25-30%) — 7 questions ===
+  {
+    id:19, domain:3, domainName:"Copilot & Agent Admin",
+    type:"single",
+    text:"What is the key difference between the Copilot monthly per-user licence and the pay-as-you-go model?",
+    options:[
+      "Pay-as-you-go includes all Copilot features; monthly does not",
+      "Monthly licences are assigned per user with full feature access; pay-as-you-go charges based on consumption (e.g., metered agents or SharePoint agent queries)",
+      "Pay-as-you-go is only available for education tenants",
+      "Monthly licences don't include agent capabilities"
+    ],
+    correct:[1],
+    explanation:"The monthly licence gives a user full Copilot access. Pay-as-you-go is consumption-based and typically used for specific scenarios like SharePoint Copilot agents or metered capacity, without requiring a full per-user licence."
+  },
+  {
+    id:20, domain:3, domainName:"Copilot & Agent Admin",
+    type:"single",
+    text:"Which Copilot capability is specifically designed to perform deep, multi-step web and enterprise research on a topic, synthesising information into a report?",
+    options:[
+      "Analyst",
+      "Researcher",
+      "Custom agent",
+      "Copilot Pages"
+    ],
+    correct:[1],
+    explanation:"Researcher uses advanced reasoning to conduct multi-step research across web and enterprise data, producing synthesised reports. Analyst focuses on data analysis and working with structured data in Excel."
+  },
+  {
+    id:21, domain:3, domainName:"Copilot & Agent Admin",
+    type:"single",
+    text:"An admin wants to track how many employees are actively using Copilot and which features are most popular. Where should they look?",
+    options:[
+      "Microsoft Purview activity explorer",
+      "Copilot Analytics in the Microsoft 365 admin center",
+      "Azure Monitor",
+      "Power Platform admin center"
+    ],
+    correct:[1],
+    explanation:"Copilot Analytics (in the M365 admin center) provides usage and adoption data: active users, feature usage, and adoption trends. Purview tracks data governance activities, not Copilot feature adoption."
+  },
+  {
+    id:22, domain:3, domainName:"Copilot & Agent Admin",
+    type:"multi", selectCount:2,
+    text:"An administrator has created a custom agent in Copilot Studio for the sales team. Which TWO steps are required before the team can use it? (Select 2)",
+    options:[
+      "The agent must go through the approval process",
+      "Each user must install Copilot Studio",
+      "User access to the agent must be configured",
+      "The agent must be published to Microsoft AppSource"
+    ],
+    correct:[0,2],
+    explanation:"Custom agents require an approval workflow before deployment, and the admin must configure which users or groups have access. Users don't need Copilot Studio installed to use an agent, and AppSource publishing is not required for internal agents."
+  },
+  {
+    id:23, domain:3, domainName:"Copilot & Agent Admin",
+    type:"single",
+    text:"Where can an administrator monitor the operational health, usage data, and lifecycle status of deployed agents?",
+    options:[
+      "Microsoft 365 admin center and Microsoft Power Platform admin center",
+      "Azure Portal only",
+      "Teams admin center only",
+      "SharePoint admin center"
+    ],
+    correct:[0],
+    explanation:"Agent monitoring spans both the M365 admin center (usage, adoption) and the Power Platform admin center (operational insights, lifecycle, environment management). This dual-portal monitoring is a key AB-900 concept."
+  },
+  {
+    id:24, domain:3, domainName:"Copilot & Agent Admin",
+    type:"single",
+    text:"A user has created a helpful prompt in Copilot and wants their team to benefit from it. Which action allows them to share the prompt?",
+    options:[
+      "Export the prompt as a JSON file and distribute via email",
+      "Save and share the prompt using Copilot's built-in prompt management features",
+      "Publish the prompt to Microsoft AppSource",
+      "Create an agent in Copilot Studio that contains the prompt"
+    ],
+    correct:[1],
+    explanation:"Copilot includes built-in prompt management that allows users to save, share, schedule, and delete prompts. No export, AppSource publishing, or agent creation is needed for simple prompt sharing."
+  },
+  {
+    id:25, domain:3, domainName:"Copilot & Agent Admin",
+    type:"single",
+    text:"Which statement correctly describes what a Copilot admin CAN disable?",
+    options:[
+      "Admins can disable individual Copilot features (e.g., web search grounding, plugin access) for specific users or groups",
+      "Admins can only enable or disable Copilot at the tenant level — no granular feature control exists",
+      "Copilot features cannot be disabled once a licence is assigned",
+      "Feature control is only available through PowerShell; the admin center has no toggles"
+    ],
+    correct:[0],
+    explanation:"Admins have granular control to enable or disable specific Copilot capabilities (such as web search, plugins, or data access) for users or groups. This is managed through the M365 admin center, not just PowerShell."
+  }
+];
+
+let currentAnswers = {};
+let submitted = false;
+
+function startQuiz() {
+  document.getElementById('startArea').classList.add('hidden');
+  document.getElementById('progressBar').classList.remove('hidden');
+  document.getElementById('submitArea').classList.remove('hidden');
+  renderQuestions();
+  updateProgress();
+}
+
+function renderQuestions() {
+  const area = document.getElementById('quizArea');
+  area.innerHTML = questions.map((q, idx) => {
+    const domainClass = `d${q.domain}`;
+    const isMulti = q.type === 'multi';
+    const keys = ['A','B','C','D'];
+    return `
+      <div class="question-card" id="qcard-${q.id}">
+        <div class="domain-tag ${domainClass}">${q.domainName}</div>
+        <div class="q-number">Question ${idx+1} of 25</div>
+        <div class="q-type">${isMulti ? `Multi-select · Choose ${q.selectCount}` : 'Single answer'}</div>
+        <div class="q-text">${q.text}</div>
+        ${isMulti ? `<div class="multi-hint">⚠ Select exactly ${q.selectCount} answers</div>` : ''}
+        <ul class="options-list" id="opts-${q.id}">
+          ${q.options.map((opt, oi) => `
+            <li>
+              <button class="option-btn" data-qid="${q.id}" data-oi="${oi}" onclick="selectOption(${q.id}, ${oi}, ${isMulti})">
+                <span class="option-key">${keys[oi]}</span>
+                <span>${opt}</span>
+              </button>
+            </li>
+          `).join('')}
+        </ul>
+        ${isMulti ? `<button class="multi-confirm-btn hidden" id="confirm-${q.id}" onclick="confirmMulti(${q.id})">Confirm selection</button>` : ''}
+        <div class="explanation hidden" id="expl-${q.id}"></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectOption(qid, oi, isMulti) {
+  if (submitted) return;
+  const q = questions.find(q => q.id === qid);
+
+  if (isMulti) {
+    if (!currentAnswers[qid]) currentAnswers[qid] = [];
+    const arr = currentAnswers[qid];
+    const idx = arr.indexOf(oi);
+    if (idx > -1) {
+      arr.splice(idx, 1);
+    } else {
+      if (arr.length >= q.selectCount) arr.shift();
+      arr.push(oi);
+    }
+    document.querySelectorAll(`[data-qid="${qid}"]`).forEach(btn => {
+      btn.classList.toggle('selected', arr.includes(parseInt(btn.dataset.oi)));
+    });
+    const confirmBtn = document.getElementById(`confirm-${qid}`);
+    if (arr.length === q.selectCount) {
+      confirmBtn.classList.remove('hidden');
+    } else {
+      confirmBtn.classList.add('hidden');
+    }
+  } else {
+    currentAnswers[qid] = [oi];
+    document.querySelectorAll(`[data-qid="${qid}"]`).forEach(btn => {
+      btn.classList.toggle('selected', parseInt(btn.dataset.oi) === oi);
+    });
+  }
+  updateProgress();
+}
+
+function confirmMulti(qid) {
+  const btn = document.getElementById(`confirm-${qid}`);
+  btn.textContent = '✓ Locked in';
+  btn.disabled = true;
+  btn.style.background = 'var(--correct)';
+}
+
+function updateProgress() {
+  const answered = Object.keys(currentAnswers).length;
+  document.getElementById('qCounter').textContent = `${answered} / 25 answered`;
+  document.getElementById('progressFill').style.width = `${(answered/25)*100}%`;
+  document.getElementById('submitBtn').disabled = answered < 25;
+}
+
+function submitExam() {
+  if (Object.keys(currentAnswers).length < 25) return;
+  submitted = true;
+
+  let totalCorrect = 0;
+  const domainScores = {1:{correct:0,total:0}, 2:{correct:0,total:0}, 3:{correct:0,total:0}};
+  const weakTopics = [];
+
+  questions.forEach(q => {
+    domainScores[q.domain].total++;
+    const userAns = (currentAnswers[q.id] || []).sort().join(',');
+    const correctAns = q.correct.sort().join(',');
+    const isCorrect = userAns === correctAns;
+
+    if (isCorrect) {
+      totalCorrect++;
+      domainScores[q.domain].correct++;
+    } else {
+      weakTopics.push({ id: q.id, text: q.text.substring(0, 80) + '...', domain: q.domainName });
+    }
+
+    const card = document.getElementById(`qcard-${q.id}`);
+    card.classList.add(isCorrect ? 'answered-correct' : 'answered-incorrect');
+
+    const buttons = document.querySelectorAll(`[data-qid="${q.id}"]`);
+    buttons.forEach(btn => {
+      btn.classList.add('locked');
+      const oi = parseInt(btn.dataset.oi);
+      if (q.correct.includes(oi)) btn.classList.add('correct-answer');
+      if ((currentAnswers[q.id] || []).includes(oi) && !q.correct.includes(oi)) btn.classList.add('wrong-answer');
+    });
+
+    const expl = document.getElementById(`expl-${q.id}`);
+    expl.innerHTML = `<strong>${isCorrect ? '✓ Correct' : '✗ Incorrect'}</strong> — ${q.explanation}`;
+    expl.classList.remove('hidden');
+  });
+
+  const pct = Math.round((totalCorrect / 25) * 100);
+  const scaledScore = Math.round((totalCorrect / 25) * 1000);
+  const passed = scaledScore >= 700;
+
+  document.getElementById('submitArea').classList.add('hidden');
+  document.getElementById('progressBar').classList.add('hidden');
+
+  const resultsArea = document.getElementById('resultsArea');
+  resultsArea.classList.remove('hidden');
+
+  const domainNames = {1:'M365 Services', 2:'Data Protection & Governance', 3:'Copilot & Agent Admin'};
+  const domainColors = {1:'var(--d1)', 2:'var(--d2)', 3:'var(--d3)'};
+
+  let domainHTML = '';
+  for (let d = 1; d <= 3; d++) {
+    const ds = domainScores[d];
+    const dpct = ds.total > 0 ? Math.round((ds.correct/ds.total)*100) : 0;
+    const color = dpct >= 70 ? 'var(--correct)' : dpct >= 50 ? 'var(--warning)' : 'var(--incorrect)';
+    domainHTML += `
+      <div class="domain-row">
+        <span class="d-label" style="color:${domainColors[d]}">${domainNames[d]}</span>
+        <div class="d-bar"><div class="d-bar-fill" style="width:${dpct}%; background:${color}"></div></div>
+        <span class="d-score" style="color:${color}">${ds.correct}/${ds.total}</span>
+      </div>`;
+  }
+
+  let weakHTML = '';
+  if (weakTopics.length > 0) {
+    weakHTML = `
+      <div class="weakness-box">
+        <h4>⚡ Areas to Revise (${weakTopics.length} incorrect)</h4>
+        <ul>${weakTopics.map(w => `<li><strong>${w.domain}:</strong> ${w.text}</li>`).join('')}</ul>
+      </div>`;
+  }
+
+  resultsArea.innerHTML = `
+    <div class="results-panel">
+      <h2>Exam Complete</h2>
+      <div class="score-big ${passed ? 'pass' : 'fail'}">${scaledScore}</div>
+      <div class="pass-line">${totalCorrect}/25 correct (${pct}%) · Pass mark: 700</div>
+      <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? '✓ PASS' : '✗ BELOW PASSING'}</div>
+      <div class="domain-breakdown">
+        <h3>Domain Breakdown</h3>
+        ${domainHTML}
+      </div>
+      ${weakHTML}
+      <button class="retry-btn" onclick="location.reload()">↻ Retake Quiz</button>
+    </div>`;
+
+  resultsArea.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
