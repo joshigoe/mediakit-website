@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AB-900 Mock Exam v2</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0f1a; }
+    #root { min-height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useCallback, useMemo } = React;
+
+    const QUESTIONS = [
+      // Domain 1: M365 Services (30-35%) — 8 questions
+      {
+        id: 1,
+        domain: "M365 Services",
+        type: "single",
+        question: "A user reports they cannot access Microsoft Teams but can access Outlook and SharePoint. Which admin center should you check FIRST to troubleshoot their Teams-specific policies?",
+        options: [
+          "Microsoft 365 admin center",
+          "Teams admin center",
+          "Microsoft Entra admin center",
+          "Exchange Online admin center"
+        ],
+        correct: 1,
+        explanation: "The Teams admin center is where you configure Teams-specific policies, channels, and user settings. Since the user can access other M365 services, this is a Teams policy issue, not an identity or licensing issue."
+      },
+      {
+        id: 2,
+        domain: "M365 Services",
+        type: "multi",
+        question: "Which THREE of the following are core Zero Trust principles? (Select three)",
+        options: [
+          "Verify explicitly",
+          "Trust but verify",
+          "Use least privilege access",
+          "Assume breach"
+        ],
+        correct: [0, 2, 3],
+        explanation: "The three Zero Trust principles are: Verify explicitly, Use least privilege access, and Assume breach. 'Trust but verify' is the opposite of Zero Trust thinking."
+      },
+      {
+        id: 3,
+        domain: "M365 Services",
+        type: "single",
+        question: "You need to create a shared mailbox for the finance department. Which admin center do you use?",
+        options: [
+          "SharePoint admin center",
+          "Microsoft 365 admin center",
+          "Exchange Online admin center",
+          "Teams admin center"
+        ],
+        correct: 2,
+        explanation: "Shared mailboxes and distribution lists are configured in the Exchange Online admin center. This is a key 'which admin center' mapping the exam tests."
+      },
+      {
+        id: 4,
+        domain: "M365 Services",
+        type: "single",
+        question: "What is the primary purpose of Privileged Identity Management (PIM) in Microsoft Entra?",
+        options: [
+          "Permanently assign admin roles to trusted users",
+          "Provide just-in-time, time-limited access to privileged roles",
+          "Enforce multi-factor authentication for all users",
+          "Monitor sign-in logs for suspicious activity"
+        ],
+        correct: 1,
+        explanation: "PIM provides just-in-time, time-limited privileged access. It reduces the attack surface by ensuring admin roles are not permanently assigned — users activate them only when needed."
+      },
+      {
+        id: 5,
+        domain: "M365 Services",
+        type: "single",
+        question: "A conditional access policy requires MFA for all users accessing Exchange Online from outside the corporate network. A user on the corporate Wi-Fi reports they are still being prompted for MFA. What should you check FIRST?",
+        options: [
+          "Whether the user's Copilot license is active",
+          "Whether the named location for the corporate network is correctly defined",
+          "Whether the user has a SharePoint site assigned",
+          "Whether Defender XDR is blocking the connection"
+        ],
+        correct: 1,
+        explanation: "Named locations define trusted networks in conditional access. If the corporate IP range is misconfigured, the policy won't recognise the user as 'inside' the network and will still enforce MFA."
+      },
+      {
+        id: 6,
+        domain: "M365 Services",
+        type: "single",
+        question: "Which tool should you use to review a history of admin actions such as role assignments and policy changes in your Microsoft 365 tenant?",
+        options: [
+          "Identity Secure Score",
+          "Microsoft Purview Compliance Manager",
+          "Audit logs",
+          "Copilot Analytics"
+        ],
+        correct: 2,
+        explanation: "Audit logs track user and admin activity across the tenant. Identity Secure Score provides recommendations, not historical activity records."
+      },
+      {
+        id: 7,
+        domain: "M365 Services",
+        type: "single",
+        question: "What is the difference between an App Registration and an Enterprise Application in Microsoft Entra?",
+        options: [
+          "They are the same thing with different names",
+          "App Registration is the definition/blueprint; Enterprise Application is the instance in your tenant",
+          "Enterprise Applications are only for on-premises apps",
+          "App Registrations can only be created by Microsoft"
+        ],
+        correct: 1,
+        explanation: "An App Registration defines the application (its permissions, redirect URIs, etc.). An Enterprise Application (service principal) is the local instance of that app in your specific tenant."
+      },
+      {
+        id: 8,
+        domain: "M365 Services",
+        type: "single",
+        question: "In SharePoint, what is the key difference between a Site Owner and a Site Member?",
+        options: [
+          "Site Members can delete the site; Site Owners cannot",
+          "Site Owners can manage permissions and site settings; Site Members can edit content but not manage permissions",
+          "There is no functional difference",
+          "Site Members have read-only access"
+        ],
+        correct: 1,
+        explanation: "Site Owners manage permissions, settings, and the structure of a site. Site Members can contribute and edit content but cannot change permissions or site-level settings."
+      },
+      // Domain 2: Data Protection & Governance (35-40%) — 10 questions
+      {
+        id: 9,
+        domain: "Data Protection & Governance",
+        type: "single",
+        question: "Your organisation wants to prevent users from emailing files that contain credit card numbers to external recipients. Which Microsoft Purview feature should you implement?",
+        options: [
+          "Sensitivity labels",
+          "Data Loss Prevention (DLP) policies",
+          "Retention policies",
+          "Communication Compliance"
+        ],
+        correct: 1,
+        explanation: "DLP policies detect sensitive information types (like credit card numbers) and enforce actions such as blocking external sharing. Sensitivity labels classify content but don't automatically block transmission based on content inspection."
+      },
+      {
+        id: 10,
+        domain: "Data Protection & Governance",
+        type: "single",
+        question: "A sensitivity label with encryption is applied to a Word document. What happens when an unauthorised external user receives this document?",
+        options: [
+          "The document opens normally without restrictions",
+          "The document is automatically deleted from their inbox",
+          "The user cannot open or read the document because encryption enforces the access controls",
+          "The document opens in read-only mode for everyone"
+        ],
+        correct: 2,
+        explanation: "Sensitivity labels with encryption enforce access controls. If the external user is not in the authorised list, they simply cannot decrypt and open the document."
+      },
+      {
+        id: 11,
+        domain: "Data Protection & Governance",
+        type: "single",
+        question: "How does Microsoft 365 Copilot access organisational data to generate responses for a user?",
+        options: [
+          "Copilot has its own admin-level permissions to search all tenant data",
+          "Copilot uses Microsoft Graph to access only the data the signed-in user already has permission to see",
+          "Copilot accesses a separate Copilot-specific data store",
+          "Copilot downloads all SharePoint data locally before processing"
+        ],
+        correct: 1,
+        explanation: "Copilot queries Microsoft Graph on behalf of the signed-in user, inheriting their existing permissions. It cannot see anything the user doesn't already have access to — which is exactly why oversharing is such a risk."
+      },
+      {
+        id: 12,
+        domain: "Data Protection & Governance",
+        type: "scenario",
+        question: "SCENARIO: Your company has just deployed Copilot. A junior HR employee uses Copilot and it surfaces a confidential executive salary spreadsheet that was shared with 'Everyone except external users' on SharePoint.\n\nWhat is the ROOT CAUSE of this issue?",
+        options: [
+          "Copilot has a bug that bypasses permissions",
+          "The file was overshared — its SharePoint permissions were too broad, and Copilot correctly surfaced it because the user technically had access",
+          "The HR employee's Copilot license tier is too high",
+          "Microsoft Graph was misconfigured by the IT team"
+        ],
+        correct: 1,
+        explanation: "This is the classic 'oversharing problem' central to AB-900. Copilot didn't break any rules — it surfaced data the user technically had access to. The root cause is that the file was shared too broadly via SharePoint permissions."
+      },
+      {
+        id: 13,
+        domain: "Data Protection & Governance",
+        type: "single",
+        question: "Which Microsoft Purview feature specifically monitors and manages risks associated with AI tool usage across your organisation?",
+        options: [
+          "Insider Risk Management",
+          "Communication Compliance",
+          "Data Security Posture Management (DSPM) for AI",
+          "Data Lifecycle Management"
+        ],
+        correct: 2,
+        explanation: "DSPM for AI is specifically designed to discover and manage AI activity, including monitoring how data flows through AI tools like Copilot. It's a newer Purview capability and highly testable on AB-900."
+      },
+      {
+        id: 14,
+        domain: "Data Protection & Governance",
+        type: "single",
+        question: "What is the primary purpose of a retention policy in Microsoft Purview?",
+        options: [
+          "To encrypt sensitive documents",
+          "To ensure content is kept for a required period and/or deleted after a specified time",
+          "To block external sharing of files",
+          "To classify documents with sensitivity labels"
+        ],
+        correct: 1,
+        explanation: "Retention policies govern data lifecycle — keeping content for compliance purposes and deleting it when it's no longer needed. They don't encrypt or classify content."
+      },
+      {
+        id: 15,
+        domain: "Data Protection & Governance",
+        type: "single",
+        question: "You suspect an employee is exfiltrating sensitive data before resigning. Which Microsoft Purview feature is designed to detect this type of threat?",
+        options: [
+          "Data Loss Prevention",
+          "Insider Risk Management",
+          "eDiscovery",
+          "Data Explorer"
+        ],
+        correct: 1,
+        explanation: "Insider Risk Management correlates signals (like resignation notices, bulk downloads, and USB transfers) to detect insider threats. DLP blocks data in transit; it doesn't correlate behavioural signals."
+      },
+      {
+        id: 16,
+        domain: "Data Protection & Governance",
+        type: "single",
+        question: "You need to identify how much sensitive data exists across your Microsoft 365 environment BEFORE creating DLP policies. Which tool gives you this visibility?",
+        options: [
+          "Microsoft Purview Data Explorer",
+          "SharePoint admin center",
+          "Microsoft Defender XDR",
+          "Copilot Analytics"
+        ],
+        correct: 0,
+        explanation: "Data Explorer (within Content Explorer/Activity Explorer in Purview) lets you discover and classify sensitive data across your tenant — essential for understanding your exposure before writing DLP rules."
+      },
+      {
+        id: 17,
+        domain: "Data Protection & Governance",
+        type: "single",
+        question: "What is the purpose of a SharePoint data access governance report?",
+        options: [
+          "To show which users have Copilot licenses",
+          "To identify sites with potentially overshared content and broad access permissions",
+          "To track Copilot prompt history",
+          "To generate compliance certificates"
+        ],
+        correct: 1,
+        explanation: "The data access governance report identifies SharePoint sites with oversharing risks — sites shared with large groups, 'Everyone except external users', or with external sharing enabled. Critical for Copilot readiness."
+      },
+      {
+        id: 18,
+        domain: "Data Protection & Governance",
+        type: "multi",
+        question: "Which TWO tools can help you restrict access to specific SharePoint sites to prevent oversharing before a Copilot rollout? (Select two)",
+        options: [
+          "SharePoint Advanced Management — Restricted Site Access",
+          "Microsoft Purview DLP policies",
+          "Conditional access policies scoped to SharePoint",
+          "Renaming the site to a less discoverable name"
+        ],
+        correct: [0, 2],
+        explanation: "SharePoint Advanced Management (restricted site access) directly limits who can access a site. Conditional access policies can restrict access based on conditions (location, device, etc.). DLP prevents data leaving, but doesn't restrict site access. Renaming a site provides no security."
+      },
+      // Domain 3: Copilot & Agent Admin (25-30%) — 7 questions
+      {
+        id: 19,
+        domain: "Copilot & Agent Admin",
+        type: "single",
+        question: "What is the key difference between Copilot's 'Researcher' and 'Analyst' capabilities?",
+        options: [
+          "Researcher writes code; Analyst writes documents",
+          "Researcher synthesises information from web and work data; Analyst works with structured data to build charts, models, and analysis",
+          "They are the same feature with different names",
+          "Researcher is free; Analyst requires a premium license"
+        ],
+        correct: 1,
+        explanation: "Researcher gathers and synthesises information from multiple sources (web + work). Analyst focuses on structured data — creating charts, running analysis, and building data models. Key distinction for the exam."
+      },
+      {
+        id: 20,
+        domain: "Copilot & Agent Admin",
+        type: "single",
+        question: "Your organisation wants to use Copilot for a small team of 10 users who only need it occasionally. Which licensing model is most cost-effective?",
+        options: [
+          "Assign 10 monthly Copilot licenses",
+          "Use pay-as-you-go billing",
+          "Purchase an E5 license for each user",
+          "Use the free tier of Copilot"
+        ],
+        correct: 1,
+        explanation: "Pay-as-you-go is designed for occasional or variable usage — you only pay for what's consumed. Monthly per-user licenses are better for consistent, heavy usage across a team."
+      },
+      {
+        id: 21,
+        domain: "Copilot & Agent Admin",
+        type: "single",
+        question: "Where do you assign Microsoft 365 Copilot licenses to users?",
+        options: [
+          "Microsoft Purview portal",
+          "Microsoft 365 admin center",
+          "Copilot Studio",
+          "SharePoint admin center"
+        ],
+        correct: 1,
+        explanation: "Copilot license assignment happens in the Microsoft 365 admin center, just like other M365 licenses. Copilot Studio is for building agents, not managing licenses."
+      },
+      {
+        id: 22,
+        domain: "Copilot & Agent Admin",
+        type: "single",
+        question: "An admin creates a custom agent in Copilot Studio that accesses company HR data. Before employees can use it, what must happen?",
+        options: [
+          "The agent is automatically available to all licensed users",
+          "The agent must go through an approval process before deployment",
+          "The admin must email each user a direct link",
+          "The agent must be published to the Microsoft App Store"
+        ],
+        correct: 1,
+        explanation: "Custom agents require an approval process before they're made available to users. This governance step ensures agents accessing sensitive data are reviewed before deployment."
+      },
+      {
+        id: 23,
+        domain: "Copilot & Agent Admin",
+        type: "single",
+        question: "Where can you monitor the usage, operational insights, and lifecycle of deployed agents?",
+        options: [
+          "Only in Copilot Studio",
+          "Microsoft 365 admin center and Microsoft Power Platform admin center",
+          "Only in Microsoft Defender XDR",
+          "Only in the SharePoint admin center"
+        ],
+        correct: 1,
+        explanation: "Agent monitoring spans both the Microsoft 365 admin center and the Power Platform admin center. This dual-location monitoring is a key admin concept for the exam."
+      },
+      {
+        id: 24,
+        domain: "Copilot & Agent Admin",
+        type: "scenario",
+        question: "SCENARIO: Your CEO asks why the company is paying for 500 Copilot licenses but adoption seems low.\n\nWhich TWO places should you look to provide data-driven evidence of actual Copilot usage?",
+        options: [
+          "Copilot Analytics",
+          "Microsoft 365 admin center usage reports",
+          "Exchange Online message trace",
+          "SharePoint storage metrics"
+        ],
+        correct: [0, 1],
+        explanation: "Copilot Analytics provides detailed AI-specific adoption metrics. The Microsoft 365 admin center provides broader usage reports including Copilot. Exchange message traces and SharePoint storage are unrelated to Copilot adoption measurement."
+      },
+      {
+        id: 25,
+        domain: "Copilot & Agent Admin",
+        type: "single",
+        question: "A user saves a useful Copilot prompt and wants to share it with their team. Which feature supports saving, sharing, scheduling, and deleting prompts?",
+        options: [
+          "Microsoft Purview eDiscovery",
+          "Prompt management in Copilot",
+          "SharePoint document library",
+          "Microsoft Planner"
+        ],
+        correct: 1,
+        explanation: "Copilot includes built-in prompt management — users and admins can save, share, schedule, and delete prompts. This is a specific admin capability called out in the AB-900 study guide."
+      }
+    ];
+
+    const domainColors = {
+      "M365 Services": { bg: "#0f3d5c", accent: "#2ec4f6", light: "#e8f7fd" },
+      "Data Protection & Governance": { bg: "#3d1a5c", accent: "#b366e8", light: "#f3e8fd" },
+      "Copilot & Agent Admin": { bg: "#1a5c3d", accent: "#34d399", light: "#e8fdf3" }
+    };
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function AB900Quiz() {
+      const [phase, setPhase] = useState("intro");
+      const [current, setCurrent] = useState(0);
+      const [answers, setAnswers] = useState({});
+      const [selectedOptions, setSelectedOptions] = useState([]);
+      const [showExplanation, setShowExplanation] = useState(false);
+      const [shuffledQuestions] = useState(() => shuffleArray(QUESTIONS));
+      const [startTime] = useState(() => Date.now());
+      const [questionStartTime, setQuestionStartTime] = useState(() => Date.now());
+      const [timeTaken, setTimeTaken] = useState({});
+
+      const q = shuffledQuestions[current];
+      const isMulti = q?.type === "multi" || q?.type === "scenario" && Array.isArray(q?.correct);
+      const totalQuestions = shuffledQuestions.length;
+
+      const handleSelect = useCallback((idx) => {
+        if (showExplanation) return;
+        if (isMulti) {
+          setSelectedOptions(prev =>
+            prev.includes(idx) ? prev.filter(i => i !== idx) : [...prev, idx]
+          );
+        } else {
+          setSelectedOptions([idx]);
+        }
+      }, [showExplanation, isMulti]);
+
+      const handleSubmit = useCallback(() => {
+        if (selectedOptions.length === 0) return;
+        const elapsed = Math.round((Date.now() - questionStartTime) / 1000);
+        setTimeTaken(prev => ({ ...prev, [q.id]: elapsed }));
+
+        let isCorrect;
+        if (isMulti) {
+          const correctSet = new Set(q.correct);
+          const selectedSet = new Set(selectedOptions);
+          isCorrect = correctSet.size === selectedSet.size && [...correctSet].every(c => selectedSet.has(c));
+        } else {
+          isCorrect = selectedOptions[0] === q.correct;
+        }
+        setAnswers(prev => ({ ...prev, [q.id]: { selected: [...selectedOptions], correct: isCorrect } }));
+        setShowExplanation(true);
+      }, [selectedOptions, q, isMulti, questionStartTime]);
+
+      const handleNext = useCallback(() => {
+        if (current < totalQuestions - 1) {
+          setCurrent(prev => prev + 1);
+          setSelectedOptions([]);
+          setShowExplanation(false);
+          setQuestionStartTime(Date.now());
+        } else {
+          setPhase("results");
+        }
+      }, [current, totalQuestions]);
+
+      const getOptionStyle = (idx) => {
+        const isSelected = selectedOptions.includes(idx);
+        const correctAnswers = Array.isArray(q.correct) ? q.correct : [q.correct];
+        const isCorrectOption = correctAnswers.includes(idx);
+
+        if (!showExplanation) {
+          return {
+            background: isSelected ? `${domainColors[q.domain].accent}22` : "rgba(255,255,255,0.03)",
+            border: isSelected ? `2px solid ${domainColors[q.domain].accent}` : "2px solid rgba(255,255,255,0.08)",
+            color: "#e2e8f0"
+          };
+        }
+        if (isCorrectOption) {
+          return { background: "rgba(34,197,94,0.12)", border: "2px solid #22c55e", color: "#bbf7d0" };
+        }
+        if (isSelected && !isCorrectOption) {
+          return { background: "rgba(239,68,68,0.12)", border: "2px solid #ef4444", color: "#fecaca" };
+        }
+        return { background: "rgba(255,255,255,0.02)", border: "2px solid rgba(255,255,255,0.05)", color: "#64748b" };
+      };
+
+      const results = useMemo(() => {
+        if (phase !== "results") return null;
+        const total = shuffledQuestions.length;
+        const correctCount = Object.values(answers).filter(a => a.correct).length;
+        const pct = Math.round((correctCount / total) * 100);
+        const passed = pct >= 70;
+
+        const domainStats = {};
+        shuffledQuestions.forEach(sq => {
+          if (!domainStats[sq.domain]) domainStats[sq.domain] = { total: 0, correct: 0, wrong: [] };
+          domainStats[sq.domain].total++;
+          if (answers[sq.id]?.correct) {
+            domainStats[sq.domain].correct++;
+          } else {
+            domainStats[sq.domain].wrong.push(sq);
+          }
+        });
+
+        const totalTime = Math.round((Date.now() - startTime) / 1000);
+        const avgTime = Math.round(Object.values(timeTaken).reduce((a, b) => a + b, 0) / total);
+
+        const slowest = shuffledQuestions
+          .map(sq => ({ ...sq, time: timeTaken[sq.id] || 0 }))
+          .sort((a, b) => b.time - a.time)
+          .slice(0, 3);
+
+        return { total, correctCount, pct, passed, domainStats, totalTime, avgTime, slowest };
+      }, [phase, answers, shuffledQuestions, startTime, timeTaken]);
+
+      // ─── INTRO ────────────────────────────────────
+      if (phase === "intro") {
+        return (
+          <div style={{
+            minHeight: "100vh",
+            background: "linear-gradient(145deg, #0a0f1a 0%, #111827 50%, #0d1525 100%)",
+            fontFamily: "'Segoe UI', system-ui, -apple-system, sans-serif",
+            color: "#e2e8f0",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "20px"
+          }}>
+            <div style={{ maxWidth: 620, width: "100%", textAlign: "center" }}>
+              <a href="index.html" style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                color: "#64748b",
+                fontSize: 13,
+                fontWeight: 500,
+                textDecoration: "none",
+                marginBottom: 32,
+                transition: "color 0.2s"
+              }}
+                onMouseEnter={e => e.target.style.color = "#94a3b8"}
+                onMouseLeave={e => e.target.style.color = "#64748b"}
+              >← Back to Media Kit</a>
+
+              <div style={{
+                fontSize: 11,
+                letterSpacing: 4,
+                textTransform: "uppercase",
+                color: "#64748b",
+                marginBottom: 12
+              }}>Microsoft Certification Prep</div>
+              <h1 style={{
+                fontSize: 42,
+                fontWeight: 700,
+                margin: "0 0 8px 0",
+                background: "linear-gradient(135deg, #2ec4f6, #b366e8, #34d399)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent"
+              }}>AB-900</h1>
+              <div style={{ fontSize: 16, color: "#94a3b8", marginBottom: 40, lineHeight: 1.5 }}>
+                Copilot &amp; Agent Administration Fundamentals
+              </div>
+
+              <div style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr 1fr",
+                gap: 12,
+                marginBottom: 40
+              }}>
+                {[
+                  { label: "M365 Services", count: "8 Qs", color: domainColors["M365 Services"].accent, weight: "30-35%" },
+                  { label: "Data Protection", count: "10 Qs", color: domainColors["Data Protection & Governance"].accent, weight: "35-40%" },
+                  { label: "Copilot & Agents", count: "7 Qs", color: domainColors["Copilot & Agent Admin"].accent, weight: "25-30%" }
+                ].map((d, i) => (
+                  <div key={i} style={{
+                    background: "rgba(255,255,255,0.03)",
+                    border: `1px solid ${d.color}33`,
+                    borderRadius: 10,
+                    padding: "16px 10px",
+                    textAlign: "center"
+                  }}>
+                    <div style={{ fontSize: 11, color: d.color, fontWeight: 600, marginBottom: 4, letterSpacing: 0.5 }}>{d.weight}</div>
+                    <div style={{ fontSize: 13, color: "#cbd5e1", fontWeight: 500 }}>{d.label}</div>
+                    <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{d.count}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{
+                background: "rgba(255,255,255,0.03)",
+                borderRadius: 10,
+                padding: "16px 20px",
+                marginBottom: 32,
+                textAlign: "left",
+                fontSize: 13,
+                color: "#94a3b8",
+                lineHeight: 1.7
+              }}>
+                <span style={{ color: "#e2e8f0", fontWeight: 600 }}>Format:</span> Single-select, multi-select &amp; scenario questions · Randomised order · Immediate feedback with explanations · Domain-level weakness analysis at the end
+              </div>
+
+              <button
+                onClick={() => { setPhase("quiz"); setQuestionStartTime(Date.now()); }}
+                style={{
+                  background: "linear-gradient(135deg, #2ec4f6, #0ea5e9)",
+                  color: "#0a0f1a",
+                  border: "none",
+                  borderRadius: 10,
+                  padding: "14px 48px",
+                  fontSize: 15,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  letterSpacing: 0.5,
+                  transition: "transform 0.15s, box-shadow 0.15s",
+                  boxShadow: "0 4px 20px rgba(46,196,246,0.25)"
+                }}
+                onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 6px 30px rgba(46,196,246,0.35)"; }}
+                onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "0 4px 20px rgba(46,196,246,0.25)"; }}
+              >
+                Start Mock Exam
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // ─── QUIZ ─────────────────────────────────────
+      if (phase === "quiz") {
+        const domainColor = domainColors[q.domain];
+        const progress = ((current + 1) / totalQuestions) * 100;
+        const answeredCount = Object.keys(answers).length;
+        const correctAnswers = Array.isArray(q.correct) ? q.correct : [q.correct];
+
+        return (
+          <div style={{
+            minHeight: "100vh",
+            background: "linear-gradient(145deg, #0a0f1a 0%, #111827 50%, #0d1525 100%)",
+            fontFamily: "'Segoe UI', system-ui, -apple-system, sans-serif",
+            color: "#e2e8f0",
+            padding: "20px"
+          }}>
+            <div style={{ maxWidth: 720, margin: "0 auto" }}>
+              {/* Progress */}
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
+                <div style={{ fontSize: 12, color: "#64748b", whiteSpace: "nowrap", minWidth: 60 }}>
+                  {current + 1} / {totalQuestions}
+                </div>
+                <div style={{ flex: 1, height: 4, background: "rgba(255,255,255,0.06)", borderRadius: 2, overflow: "hidden" }}>
+                  <div style={{
+                    width: `${progress}%`,
+                    height: "100%",
+                    background: `linear-gradient(90deg, ${domainColor.accent}, ${domainColor.accent}aa)`,
+                    borderRadius: 2,
+                    transition: "width 0.4s ease"
+                  }} />
+                </div>
+                <div style={{ fontSize: 12, color: "#64748b", whiteSpace: "nowrap" }}>
+                  {answeredCount} answered
+                </div>
+              </div>
+
+              {/* Domain badge */}
+              <div style={{
+                display: "inline-block",
+                fontSize: 11,
+                fontWeight: 600,
+                letterSpacing: 1.5,
+                textTransform: "uppercase",
+                color: domainColor.accent,
+                background: `${domainColor.accent}15`,
+                padding: "5px 12px",
+                borderRadius: 6,
+                marginBottom: 16
+              }}>
+                {q.domain}
+                {q.type === "scenario" && <span style={{ marginLeft: 8, color: "#fbbf24" }}>★ SCENARIO</span>}
+              </div>
+
+              {/* Question */}
+              <div style={{
+                fontSize: 17,
+                lineHeight: 1.65,
+                fontWeight: 500,
+                marginBottom: 28,
+                whiteSpace: "pre-line",
+                color: "#f1f5f9"
+              }}>
+                {q.question}
+              </div>
+
+              {isMulti && !showExplanation && (
+                <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 12, fontStyle: "italic" }}>
+                  Select all that apply, then submit.
+                </div>
+              )}
+
+              {/* Options */}
+              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 28 }}>
+                {q.options.map((opt, idx) => {
+                  const style = getOptionStyle(idx);
+                  const letter = String.fromCharCode(65 + idx);
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => handleSelect(idx)}
+                      disabled={showExplanation}
+                      style={{
+                        ...style,
+                        borderRadius: 10,
+                        padding: "14px 18px",
+                        textAlign: "left",
+                        fontSize: 14,
+                        lineHeight: 1.5,
+                        cursor: showExplanation ? "default" : "pointer",
+                        transition: "all 0.15s ease",
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: 12,
+                        opacity: showExplanation && !correctAnswers.includes(idx) && !selectedOptions.includes(idx) ? 0.4 : 1
+                      }}
+                    >
+                      <span style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        minWidth: 26,
+                        height: 26,
+                        borderRadius: isMulti ? 4 : 13,
+                        border: `1.5px solid ${style.border.split("solid ")[1]}`,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        flexShrink: 0,
+                        marginTop: 1,
+                        background: selectedOptions.includes(idx) && !showExplanation ? `${domainColor.accent}33` : "transparent",
+                        color: style.color
+                      }}>
+                        {showExplanation && correctAnswers.includes(idx) ? "✓" : showExplanation && selectedOptions.includes(idx) ? "✗" : letter}
+                      </span>
+                      <span>{opt}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Explanation */}
+              {showExplanation && (
+                <div style={{
+                  background: answers[q.id]?.correct ? "rgba(34,197,94,0.08)" : "rgba(239,68,68,0.08)",
+                  border: `1px solid ${answers[q.id]?.correct ? "#22c55e33" : "#ef444433"}`,
+                  borderRadius: 10,
+                  padding: "16px 20px",
+                  marginBottom: 24
+                }}>
+                  <div style={{
+                    fontSize: 13,
+                    fontWeight: 700,
+                    color: answers[q.id]?.correct ? "#22c55e" : "#ef4444",
+                    marginBottom: 8,
+                    letterSpacing: 0.5
+                  }}>
+                    {answers[q.id]?.correct ? "✓ CORRECT" : "✗ INCORRECT"}
+                  </div>
+                  <div style={{ fontSize: 14, lineHeight: 1.65, color: "#cbd5e1" }}>
+                    {q.explanation}
+                  </div>
+                </div>
+              )}
+
+              {/* Actions */}
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
+                {!showExplanation ? (
+                  <button
+                    onClick={handleSubmit}
+                    disabled={selectedOptions.length === 0}
+                    style={{
+                      background: selectedOptions.length === 0 ? "rgba(255,255,255,0.05)" : `linear-gradient(135deg, ${domainColor.accent}, ${domainColor.accent}cc)`,
+                      color: selectedOptions.length === 0 ? "#64748b" : "#0a0f1a",
+                      border: "none",
+                      borderRadius: 8,
+                      padding: "10px 32px",
+                      fontSize: 14,
+                      fontWeight: 600,
+                      cursor: selectedOptions.length === 0 ? "not-allowed" : "pointer"
+                    }}
+                  >
+                    Submit Answer
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleNext}
+                    style={{
+                      background: `linear-gradient(135deg, ${domainColor.accent}, ${domainColor.accent}cc)`,
+                      color: "#0a0f1a",
+                      border: "none",
+                      borderRadius: 8,
+                      padding: "10px 32px",
+                      fontSize: 14,
+                      fontWeight: 600,
+                      cursor: "pointer"
+                    }}
+                  >
+                    {current < totalQuestions - 1 ? "Next Question →" : "View Results →"}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      // ─── RESULTS ──────────────────────────────────
+      if (phase === "results" && results) {
+        const { total, correctCount, pct, passed, domainStats, totalTime, avgTime, slowest } = results;
+        const mins = Math.floor(totalTime / 60);
+        const secs = totalTime % 60;
+
+        return (
+          <div style={{
+            minHeight: "100vh",
+            background: "linear-gradient(145deg, #0a0f1a 0%, #111827 50%, #0d1525 100%)",
+            fontFamily: "'Segoe UI', system-ui, -apple-system, sans-serif",
+            color: "#e2e8f0",
+            padding: "20px"
+          }}>
+            <div style={{ maxWidth: 720, margin: "0 auto" }}>
+              <div style={{
+                fontSize: 11,
+                letterSpacing: 4,
+                textTransform: "uppercase",
+                color: "#64748b",
+                marginBottom: 12
+              }}>AB-900 Mock Exam Results</div>
+
+              {/* Score */}
+              <div style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 24,
+                marginBottom: 32,
+                padding: "24px 28px",
+                background: passed ? "rgba(34,197,94,0.06)" : "rgba(239,68,68,0.06)",
+                border: `1px solid ${passed ? "#22c55e22" : "#ef444422"}`,
+                borderRadius: 14
+              }}>
+                <div style={{
+                  fontSize: 56,
+                  fontWeight: 800,
+                  color: passed ? "#22c55e" : "#ef4444",
+                  lineHeight: 1
+                }}>{pct}%</div>
+                <div>
+                  <div style={{ fontSize: 18, fontWeight: 600, color: passed ? "#bbf7d0" : "#fecaca", marginBottom: 4 }}>
+                    {passed ? "PASS" : "NEEDS WORK"} — {correctCount}/{total} correct
+                  </div>
+                  <div style={{ fontSize: 13, color: "#94a3b8" }}>
+                    Pass mark: 70% (700/1000) · Time: {mins}m {secs}s · Avg: {avgTime}s/question
+                  </div>
+                </div>
+              </div>
+
+              {/* Domain breakdown */}
+              <div style={{ marginBottom: 32 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "#94a3b8", marginBottom: 14, letterSpacing: 0.5 }}>
+                  DOMAIN BREAKDOWN
+                </div>
+                {Object.entries(domainStats).map(([domain, stats]) => {
+                  const domPct = Math.round((stats.correct / stats.total) * 100);
+                  const dc = domainColors[domain];
+                  return (
+                    <div key={domain} style={{
+                      background: "rgba(255,255,255,0.03)",
+                      border: `1px solid ${dc.accent}22`,
+                      borderRadius: 10,
+                      padding: "14px 18px",
+                      marginBottom: 10
+                    }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                        <span style={{ fontSize: 14, fontWeight: 500, color: dc.accent }}>{domain}</span>
+                        <span style={{
+                          fontSize: 13,
+                          fontWeight: 700,
+                          color: domPct >= 70 ? "#22c55e" : domPct >= 50 ? "#fbbf24" : "#ef4444"
+                        }}>{stats.correct}/{stats.total} ({domPct}%)</span>
+                      </div>
+                      <div style={{ height: 5, background: "rgba(255,255,255,0.06)", borderRadius: 3, overflow: "hidden" }}>
+                        <div style={{
+                          width: `${domPct}%`,
+                          height: "100%",
+                          background: domPct >= 70 ? "#22c55e" : domPct >= 50 ? "#fbbf24" : "#ef4444",
+                          borderRadius: 3,
+                          transition: "width 0.6s ease"
+                        }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Weaknesses */}
+              {Object.entries(domainStats).some(([, s]) => s.wrong.length > 0) && (
+                <div style={{ marginBottom: 32 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: "#ef4444", marginBottom: 14, letterSpacing: 0.5 }}>
+                    ⚠ AREAS TO REVIEW
+                  </div>
+                  {Object.entries(domainStats).map(([domain, stats]) => {
+                    if (stats.wrong.length === 0) return null;
+                    const dc = domainColors[domain];
+                    return (
+                      <div key={domain} style={{ marginBottom: 16 }}>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: dc.accent, marginBottom: 8, letterSpacing: 0.5 }}>
+                          {domain}
+                        </div>
+                        {stats.wrong.map(wq => (
+                          <div key={wq.id} style={{
+                            background: "rgba(239,68,68,0.05)",
+                            border: "1px solid rgba(239,68,68,0.12)",
+                            borderRadius: 8,
+                            padding: "10px 14px",
+                            marginBottom: 6,
+                            fontSize: 13,
+                            lineHeight: 1.5,
+                            color: "#cbd5e1"
+                          }}>
+                            <div style={{ fontWeight: 500, marginBottom: 4 }}>Q{wq.id}: {wq.question.split("\n")[0].substring(0, 100)}...</div>
+                            <div style={{ fontSize: 12, color: "#94a3b8" }}>
+                              → {wq.explanation}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Slowest questions */}
+              <div style={{ marginBottom: 32 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "#fbbf24", marginBottom: 14, letterSpacing: 0.5 }}>
+                  ⏱ SLOWEST QUESTIONS
+                </div>
+                {slowest.map((sq) => (
+                  <div key={sq.id} style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    background: "rgba(255,255,255,0.03)",
+                    borderRadius: 8,
+                    padding: "10px 14px",
+                    marginBottom: 6,
+                    fontSize: 13
+                  }}>
+                    <span style={{ color: "#94a3b8" }}>Q{sq.id}: {sq.question.split("\n")[0].substring(0, 80)}...</span>
+                    <span style={{ color: "#fbbf24", fontWeight: 600, whiteSpace: "nowrap", marginLeft: 12 }}>{sq.time}s</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Retry */}
+              <div style={{ textAlign: "center", paddingBottom: 40 }}>
+                <button
+                  onClick={() => window.location.reload()}
+                  style={{
+                    background: "linear-gradient(135deg, #2ec4f6, #0ea5e9)",
+                    color: "#0a0f1a",
+                    border: "none",
+                    borderRadius: 10,
+                    padding: "14px 48px",
+                    fontSize: 15,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    letterSpacing: 0.5,
+                    boxShadow: "0 4px 20px rgba(46,196,246,0.25)"
+                  }}
+                >
+                  Retake Quiz
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      return null;
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<AB900Quiz />);
+  </script>
+</body>
+</html>
